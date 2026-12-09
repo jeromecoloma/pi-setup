@@ -9,7 +9,6 @@ Portable configuration for the [pi](https://pi.dev) coding agent (`@earendil-wor
 | `agent/settings.json` | `~/.pi/agent/settings.json` | Default provider and model, the package list, built-in MCP turned off |
 | `agent/AGENTS.md` | `~/.pi/agent/AGENTS.md` | Short global instructions applied in every project |
 | `agent/extensions/pi-permission-system/config.json` | `~/.pi/agent/extensions/pi-permission-system/config.json` | Permission policy for `@gotgenes/pi-permission-system` |
-| `bin/pi-env` | (not linked) | Starts pi with the variables from the repo's `.env` |
 | `install.sh` | | Installs pi, links the files above, installs the packages |
 
 Every file under `agent/` is linked into the agent directory at the same relative path. The agent directory is `~/.pi/agent`, or `$PI_CODING_AGENT_DIR` when set.
@@ -35,8 +34,8 @@ Needs Node.js 22.19 or newer with npm, and git.
 
 1. `git clone <this repo> ~/pi-config` (any location works)
 2. `cd ~/pi-config && ./install.sh`
-3. Set the API key (next section).
-4. Run `pi` (or `bin/pi-env` if the key is in `.env`).
+3. `pi auth login anthropic --api-key` and paste your Anthropic API key (next section).
+4. Run `pi`.
 
 `install.sh` is safe to run again. It:
 
@@ -47,16 +46,19 @@ Needs Node.js 22.19 or newer with npm, and git.
 
 ## API key
 
-Pi reads `ANTHROPIC_API_KEY` from the process environment. It does not read `.env` files. A key saved with `/login` or `pi auth login anthropic --api-key` goes to `~/.pi/agent/auth.json` instead, which stays outside this repo. When both exist, the `auth.json` key wins over the environment variable.
+Save the key once per machine, after `./install.sh`:
 
-Pick one:
+```bash
+pi auth login anthropic --api-key
+```
 
-- Shell environment: add `export ANTHROPIC_API_KEY=...` to your shell profile, then run `pi`.
-- Repo `.env`: `cp .env.example .env`, fill in `ANTHROPIC_API_KEY`, then start pi with `bin/pi-env` instead of `pi`. It loads `.env` and runs `pi` with the same arguments. To make it the default: `alias pi="$HOME/pi-config/bin/pi-env"` (use your clone path). A key already in the shell is kept when `.env` leaves it blank.
+It asks for the key without echoing it, saves it to `~/.pi/agent/auth.json`, and exits without starting a session. It needs an interactive terminal. Inside a running pi session, `/login anthropic` does the same.
 
-Check without calling the model: `pi auth check --provider anthropic` (or `bin/pi-env auth check --provider anthropic`) prints `ready` when a key is found.
+`install.sh` does not link `auth.json`, so the key never lands in this repo. `auth.json` is also git-ignored. Never commit a key.
 
-`.env`, `auth.json` and sessions are git-ignored. Never commit a key.
+- Check without calling the model: `pi auth check --provider anthropic` prints `ready` when a key is found.
+- Replace the key: run `pi auth login anthropic --api-key` again.
+- Remove it: `pi auth logout anthropic` (or `/logout` in pi).
 
 ## Add or remove a package
 
@@ -99,5 +101,6 @@ Pi docs ship in the npm package under `docs/` and at <https://github.com/earendi
 - `configuration.md` - agent directory `~/.pi/agent`, `PI_CODING_AGENT_DIR`, `settings.json`, `auth.json`, `AGENTS.md`
 - `settings.md` - `defaultProvider`, `defaultModel`, `packages`, `extensions` (`-builtin:mcp`)
 - `packages.md` and `cli.md` - `pi install` writes to `~/.pi/agent/settings.json`, `pi list`, `pi remove`, `pi update --extensions`
-- `providers.md` and `models.md` - `ANTHROPIC_API_KEY`, `auth.json`, credential order
+- `cli.md` (Credential commands) - `pi auth login <provider> [--api-key]`, `pi auth logout`, `pi auth check`
+- `providers.md` and `models.md` - `/login`, `auth.json`
 - `quickstart.md` - npm install command

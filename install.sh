@@ -107,7 +107,8 @@ main() {
   install_pi
   link_config
   install_packages
-  log "done. Set ANTHROPIC_API_KEY (see README.md), then run: pi"
+  log "done. Save your Anthropic API key with: pi auth login anthropic --api-key"
+  log "then run: pi"
 }
 
 main "$@"
