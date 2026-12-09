@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+!.env.example
+auth.json
+mcp-auth.json
+
+# Pi runtime state and machine-local overrides
+sessions/
+config.local.json
+
+# Dependencies
+node_modules/
+
+# Backups and local test homes
+backups/
+.sandbox/
