@@ -2,6 +2,7 @@
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "anthropic",
   "defaultModel": "claude-sonnet-5-5",
+  "enabledModels": ["anthropic/claude-sonnet-5-5", "anthropic/*haiku*"],
   "extensions": [
     "-builtin:mcp"
   ],
