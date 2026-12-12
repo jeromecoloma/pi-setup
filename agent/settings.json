@@ -2,7 +2,10 @@
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "anthropic",
   "defaultModel": "claude-sonnet-5-5",
-  "enabledModels": ["anthropic/claude-sonnet-5-5", "anthropic/*haiku*"],
+  "enabledModels": [
+    "anthropic/claude-sonnet-5-5",
+    "anthropic/*haiku*"
+  ],
   "extensions": [
     "-builtin:mcp"
   ],
@@ -16,6 +19,14 @@
     "npm:@juicesharp/rpiv-todo",
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:pi-lens",
-    "npm:@gotgenes/pi-permission-system"
-  ]
+    "npm:@gotgenes/pi-permission-system",
+    "npm:pi-opencode-theme",
+    {
+      "source": "git:github.com/HasNate618/pi-extensions@e9b40ecbc42630329a682ee17db668ec5a3cf118",
+      "extensions": [
+        "extensions/opencode-ui.ts"
+      ]
+    }
+  ],
+  "theme": "opencode"
 }
