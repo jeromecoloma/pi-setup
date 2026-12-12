@@ -5,6 +5,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$REPO_DIR/agent"
+DEFAULTS_DIR="$REPO_DIR/defaults"
 AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 PI_NPM_PACKAGE="@earendil-works/pi-coding-agent"
 MIN_NODE="22.19.0"
@@ -80,6 +81,24 @@ link_config() {
   done < <(find "$CONFIG_DIR" -type f ! -name '.DS_Store' -print0 | sort -z)
 }
 
+# Copy each file under defaults/ into the agent directory unless it already exists there.
+# These are files a package rewrites in place, so they are copied, not linked.
+copy_defaults() {
+  [[ -d "$DEFAULTS_DIR" ]] || return 0
+  local src rel dest
+  while IFS= read -r -d '' src; do
+    rel="${src#"$DEFAULTS_DIR"/}"
+    dest="$AGENT_DIR/$rel"
+    if [[ -e "$dest" || -L "$dest" ]]; then
+      log "kept    $rel"
+      continue
+    fi
+    mkdir -p "$(dirname "$dest")"
+    cp "$src" "$dest"
+    log "copied  $rel"
+  done < <(find "$DEFAULTS_DIR" -type f ! -name '.DS_Store' -print0 | sort -z)
+}
+
 # Install every package declared in agent/settings.json, the single package list.
 install_packages() {
   local sources
@@ -106,6 +125,7 @@ main() {
   check_node
   install_pi
   link_config
+  copy_defaults
   install_packages
   log "done. Save your Anthropic API key with: pi auth login anthropic --api-key"
   log "then run: pi"
